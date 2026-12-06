@@ -1,0 +1,48 @@
+name: CI Build (Pico11 ISO Builder)
+
+on:
+  push:
+    branches: ["main"]
+    paths-ignore:
+      - "docs/**"
+      - "README.md"
+      - "CHANGELOG.md"
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Build Tailwind CSS & Verify ISO Engine Syntax
+        run: |
+          npm ci
+          npm run build:css
+          node --check iso-engine.mjs
+          node --check server.mjs
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Compile Pico11-Builder.exe (Ract Win32 GDI)
+        shell: pwsh
+        env:
+          RUSTFLAGS: "-C link-arg=/STACK:16777216"
+        run: |
+          cargo build --release --no-default-features --features backend-win32-gdi
+          Get-Item target\release\pico11-builder.exe | Select-Object Name, Length

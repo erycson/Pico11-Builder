@@ -1,0 +1,14 @@
+[package]
+name = "pico11-builder"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+aura-core = { git = "https://github.com/erycson/ract", tag = "v0.1.0", default-features = false }
+ract-dom = { git = "https://github.com/erycson/ract", tag = "v0.1.0" }
+
+[features]
+default = ["backend-win32-gdi"]
+backend-win32-gdi = ["aura-core/backend-win32-gdi"]
+backend-wgpu = ["aura-core/backend-wgpu"]

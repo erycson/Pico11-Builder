@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Pico11 Builder Documentation — Quick Start, Options &amp; ISO Engine</title>
+  <meta name="description" content="Complete documentation for Pico11 ISO Builder v0.1.0: Quick Start, every optimization option, pico11.config.json, v0.1.0 scope, and build from source." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="canonical" href="https://erycson.github.io/pico11-builder/docs.html" />
+  <link rel="alternate" hreflang="en" href="https://erycson.github.io/pico11-builder/docs.html?lang=en" />
+  <link rel="alternate" hreflang="pt-BR" href="https://erycson.github.io/pico11-builder/docs.html?lang=pt" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --accent: #60a5fa;
+      --scrollbar-thumb: #2d364a;
+      --scrollbar-track: #080a0f;
+      accent-color: var(--accent);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+    @supports not (scrollbar-color: auto) {
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+      ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 999px; }
+    }
+    body { background: #080a0f; color: #e2e8f0; }
+    .doc-section { scroll-margin-top: 84px; }
+    .toc-nav { scroll-target-group: auto; }
+    .toc-nav a {
+      display: block;
+      padding: 4px 0 4px 12px;
+      border-inline-start: 2px solid transparent;
+      margin-inline-start: -1px;
+      transition: color 150ms, border-color 150ms;
+    }
+    .toc-nav a:is(:target-current, .target-current) {
+      color: #93c5fd;
+      border-inline-start-color: #60a5fa;
+      font-weight: 600;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      container-type: inline-size;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .table-wrap table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .table-wrap thead th { position: sticky; top: 0; background: #121726; z-index: 1; }
+    @container (width < 520px) {
+      .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap th, .table-wrap td { display: block; }
+      .table-wrap thead { display: none; }
+      .table-wrap tr { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+      .table-wrap th, .table-wrap td { padding: 4px 0 !important; border: 0 !important; }
+    }
+    :focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; border-radius: 6px; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-indigo-400/25 selection:text-indigo-100">
+
+  <header class="sticky top-0 z-50 h-16 border-b border-white/[0.08] bg-[#080a0f]/85 backdrop-blur-xl">
+    <div class="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="index.html" class="flex items-center gap-2.5">
+          <svg class="h-7 w-7" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M16 14L27 8L27 25L41 31L41 40L27 46L27 56L16 50V14Z" fill="#60a5fa" fill-opacity="0.16" stroke="#60a5fa" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M16 14L25 18.5V43.5L16 49V14Z" fill="#38bdf8"/>
+            <path d="M27 8L40 14.5V25L27 19V8Z" fill="#60a5fa"/>
+            <path d="M42 15.5L51 20V35.5L42 40V15.5Z" fill="#818cf8"/>
+            <path d="M27 33L40 27.5V38L27 43.5V33Z" fill="#6366f1"/>
+          </svg>
+          <span class="font-display text-lg font-bold text-white">Pico11 <span class="font-normal text-blue-400">Builder</span></span>
+        </a>
+        <span class="hidden rounded-md border border-indigo-400/25 bg-indigo-400/10 px-2 py-0.5 font-mono text-[11px] text-indigo-300 sm:inline">Docs • v0.1.0</span>
+      </div>
+
+      <div class="mx-4 hidden max-w-md flex-1 md:block">
+        <div class="relative">
+          <input id="doc-search" type="search" oninput="filterDocs(this.value)" placeholder="Filter documentation..." class="w-full rounded-lg border border-white/10 bg-[#101522] py-1.5 pl-9 pr-3 text-sm text-slate-200 placeholder-slate-500 focus:border-blue-400/60 focus:outline-none" />
+          <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 text-sm shrink-0">
+        <a href="index.html" class="hidden text-slate-400 hover:text-white sm:inline" data-i18n="navHome">Overview</a>
+        <a href="https://erycson.github.io/pico11-shell/docs.html" target="_blank" rel="noopener" class="hidden text-cyan-300/80 hover:text-cyan-200 lg:inline">Shell Docs</a>
+        <a href="https://github.com/erycson/pico11-builder" target="_blank" rel="noopener" class="hidden text-slate-400 hover:text-white sm:inline">GitHub</a>
+        <div class="inline-flex rounded-lg border border-white/10 bg-[#101522] p-0.5 font-mono text-[11px] font-medium">
+          <button type="button" id="btn-en" onclick="setLang('en')" class="rounded-md px-2 py-1 transition">EN</button>
+          <button type="button" id="btn-pt" onclick="setLang('pt')" class="rounded-md px-2 py-1 transition">PT</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="mx-auto flex max-w-[1440px]">
+    <!-- Left Sidebar -->
+    <aside class="sticky top-16 hidden h-[calc(100vh-4rem)] w-64 shrink-0 overflow-y-auto border-r border-white/[0.06] px-4 py-6 lg:block">
+      <nav class="space-y-6 text-sm" aria-label="Documentation sections">
+        <div>
+          <div class="mb-2 px-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500" data-i18n="grpStart">Getting Started</div>
+          <ul class="space-y-1">
+            <li><a href="#overview" class="block rounded-lg px-2.5 py-1.5 text-slate-300 hover:bg-white/[0.05] hover:text-blue-300" data-i18n="tocOverview">What is Pico11 Builder?</a></li>
+            <li><a href="#quickstart" class="block rounded-lg px-2.5 py-1.5 text-slate-300 hover:bg-white/[0.05] hover:text-blue-300" data-i18n="tocQuick">Quick Start</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="mb-2 px-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500" data-i18n="grpRef">Reference</div>
+          <ul class="space-y-1">
+            <li><a href="#builder-options" class="block rounded-lg px-2.5 py-1.5 text-slate-300 hover:bg-white/[0.05] hover:text-blue-300" data-i18n="tocOpts">Every Option Explained</a></li>
+            <li><a href="#builder-config" class="block rounded-lg px-2.5 py-1.5 text-slate-300 hover:bg-white/[0.05] hover:text-blue-300">pico11.config.json</a></li>
+            <li><a href="#capabilities" class="block rounded-lg px-2.5 py-1.5 text-slate-300 hover:bg-white/[0.05] hover:text-blue-300" data-i18n="tocCap">What It Does / Doesn't</a></li>
+            <li><a href="#build-from-source" class="block rounded-lg px-2.5 py-1.5 text-slate-300 hover:bg-white/[0.05] hover:text-blue-300" data-i18n="tocBuild">Build from Source</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="min-w-0 flex-1 px-5 py-10 sm:px-10 lg:px-14">
+      <div class="mx-auto max-w-3xl space-y-14">
+
+        <!-- 1. Overview -->
+        <section id="overview" tabindex="-1" class="doc-section">
+          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1 font-mono text-xs text-indigo-300">Pico11 Builder • v0.1.0 • MIT</div>
+          <h1 class="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl" data-i18n="hOverview">What is Pico11 Builder?</h1>
+          <p class="mt-4 text-base leading-relaxed text-slate-300" data-i18n="pOverview">
+            Pico11 Builder (<code class="font-mono text-sm text-blue-300">Pico11-Builder.exe</code>) is a native Fluent Dark desktop application built on Ract v0.1.0 that transforms any official Microsoft Windows 11 x64 ISO into a clean, bootable UEFI + BIOS image (~3.39 GB).
+          </p>
+          <figure class="mt-6 overflow-hidden rounded-xl border border-white/10 bg-[#0d1119]">
+            <img src="assets/builder.png" alt="Pico11 ISO Builder v0.1.0 desktop app" class="block h-auto w-full" />
+            <figcaption class="border-t border-white/[0.06] px-4 py-2.5 font-mono text-[11px] text-slate-400">Pico11-Builder.exe — Native Win32 GDI UI (zero WebView / Electron)</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Quick Start -->
+        <section id="quickstart" tabindex="-1" class="doc-section border-t border-white/[0.06] pt-10">
+          <h2 class="font-display text-2xl font-bold text-white" data-i18n="hQuick">Quick Start</h2>
+          <p class="mt-3 text-sm leading-relaxed text-slate-400" data-i18n="pQuick">Follow these 3 steps to generate and boot your first minimal Pico11 ISO:</p>
+          <ol class="mt-5 space-y-4 text-sm text-slate-300">
+            <li class="rounded-xl border border-white/[0.08] bg-[#0e131f] p-4">
+              <span class="font-mono text-xs text-blue-400">STEP 1</span>
+              <div class="mt-1 font-semibold text-white" data-i18n="s1Title">Download an official Windows 11 x64 ISO</div>
+              <p class="mt-1 text-slate-400" data-i18n="s1Body">Grab any official Windows 11 23H2/24H2 x64 ISO directly from Microsoft. Pico11 Builder inspects install.wim / install.esd in under 1 second to verify compatibility.</p>
+            </li>
+            <li class="rounded-xl border border-white/[0.08] bg-[#0e131f] p-4">
+              <span class="font-mono text-xs text-blue-400">STEP 2</span>
+              <div class="mt-1 font-semibold text-white" data-i18n="s2Title">Run Pico11-Builder.exe and configure your profile</div>
+              <p class="mt-1 text-slate-400" data-i18n="s2Body">Select your source ISO, pick PicoShell v0.1.0 or Explorer, toggle Edge/Defender/Drivers/RamTrim, choose an output folder, and click "Gerar Pico11 ISO".</p>
+            </li>
+            <li class="rounded-xl border border-white/[0.08] bg-[#0e131f] p-4">
+              <span class="font-mono text-xs text-blue-400">STEP 3</span>
+              <div class="mt-1 font-semibold text-white" data-i18n="s3Title">Boot via USB (Rufus / Ventoy) or QEMU / VMware</div>
+              <p class="mt-1 text-slate-400" data-i18n="s3Body">The generated ISO boots on both UEFI and Legacy BIOS, bypasses TPM/Secure Boot/RAM checks, creates a local Pico11 account automatically, and boots directly into your selected shell.</p>
+            </li>
+          </ol>
+        </section>
+
+        <!-- 3. Option Reference -->
+        <section id="builder-options" tabindex="-1" class="doc-section border-t border-white/[0.06] pt-10">
+          <h2 class="font-display text-2xl font-bold text-white" data-i18n="hOpts">Every Optimization Option Explained</h2>
+          <p class="mt-3 text-sm text-slate-400" data-i18n="pOpts">Each toggle in Pico11-Builder.exe maps directly to a deterministic cut or injection in <code class="font-mono text-blue-300">iso-engine.mjs</code>:</p>
+
+          <div class="table-wrap mt-6" tabindex="0" role="region" aria-label="Optimization profile options">
+            <table class="text-left text-sm">
+              <thead class="text-xs uppercase text-slate-400">
+                <tr>
+                  <th class="px-4 py-3" data-i18n="thOpt">Option</th>
+                  <th class="px-4 py-3" data-i18n="thDef">Default</th>
+                  <th class="px-4 py-3" data-i18n="thDesc">What it does</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.06] bg-[#0c1019] text-slate-300">
+                <tr>
+                  <th scope="row" class="px-4 py-3 font-medium text-white">Shell Gráfico</th>
+                  <td class="px-4 py-3 font-mono text-xs text-blue-300">PicoShell</td>
+                  <td class="px-4 py-3" data-i18n="optShell">Injects PicoShell.exe v0.1.0 + VC++ runtime DLLs, sets Winlogon\Shell, and removes heavy SystemApps post-Setup. Switch to Explorer for classic Windows shell.</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="px-4 py-3 font-medium text-white">Incluir Navegador (Edge)</th>
+                  <td class="px-4 py-3 font-mono text-xs text-blue-300">ON</td>
+                  <td class="px-4 py-3" data-i18n="optEdge">Keeps Microsoft Edge installed (~420 MB). Turn OFF for headless/offline minimal builds (~3.39 GB ISO).</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="px-4 py-3 font-medium text-white">Windows Defender</th>
+                  <td class="px-4 py-3 font-mono text-xs text-slate-400">OFF</td>
+                  <td class="px-4 py-3" data-i18n="optDef">When ON, preserves WinDefend service + MpCmdRun.exe (live signature updates &amp; scans integrated into PicoShell).</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="px-4 py-3 font-medium text-white">Pagefile Dinâmico + RamTrim</th>
+                  <td class="px-4 py-3 font-mono text-xs text-blue-300">ON</td>
+                  <td class="px-4 py-3" data-i18n="optRam">Configures a 256 MB pagefile and injects RamTrim.exe to periodically trim working sets, dropping idle OS RAM to ~167 MB.</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="px-4 py-3 font-medium text-white">Incluir Todos os Drivers</th>
+                  <td class="px-4 py-3 font-mono text-xs text-slate-400">OFF</td>
+                  <td class="px-4 py-3" data-i18n="optDrv">When OFF, keeps only generic essential drivers (NVMe, SATA/AHCI, USB, HID, Display, Audio, Network, VirtIO) — removes ~620 non-generic packages (~520 MB saved).</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="px-4 py-3 font-medium text-white">Bypass TPM / Secure Boot / RAM</th>
+                  <td class="px-4 py-3 font-mono text-xs text-blue-300">ON</td>
+                  <td class="px-4 py-3" data-i18n="optBypass">Injects autounattend.xml bypassing TPM 2.0, Secure Boot, RAM checks, and Microsoft Account OOBE (auto-creates local user Pico11).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. pico11.config.json -->
+        <section id="builder-config" tabindex="-1" class="doc-section border-t border-white/[0.06] pt-10">
+          <h2 class="font-display text-2xl font-bold text-white">pico11.config.json</h2>
+          <p class="mt-3 text-sm text-slate-400" data-i18n="pConfig">Configure automatic PicoShell binary downloads directly from GitHub Releases:</p>
+          <pre class="mt-4 overflow-x-auto rounded-xl border border-white/10 bg-[#0b0f18] p-4 font-mono text-xs text-blue-200"><code>{
+  "picoshellRepo": "erycson/pico11-shell",
+  "picoshellAsset": "PicoShell.exe"
+}</code></pre>
+        </section>
+
+        <!-- 5. What It Does / Does Not Do -->
+        <section id="capabilities" tabindex="-1" class="doc-section border-t border-white/[0.06] pt-10">
+          <h2 class="font-display text-2xl font-bold text-white" data-i18n="hCap">What Pico11 Builder Does &amp; Does Not Do (v0.1.0)</h2>
+          <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div class="rounded-xl border border-emerald-400/20 bg-[#0b1315] p-5">
+              <div class="font-display text-sm font-semibold text-emerald-300" data-i18n="capDoTitle">What it does (Included in v0.1.0)</div>
+              <ul class="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-slate-300">
+                <li data-i18n="capDo1">Inspects official Windows 11 x64 WIM/ESD images in &lt;1 second.</li>
+                <li data-i18n="capDo2">Trims bloatware, WinSxS, and non-generic OEM drivers deterministically while keeping Winre.wim intact.</li>
+                <li data-i18n="capDo3">Injects PicoShell v0.1.0 (or Explorer), VC++ DLLs, RamTrim, and autounattend.xml OOBE/TPM bypass.</li>
+                <li data-i18n="capDo4">Exports LZMS-compressed bootable UEFI + Legacy BIOS ISOs (~3.39 GB minimal).</li>
+              </ul>
+            </div>
+            <div class="rounded-xl border border-amber-400/20 bg-[#14100b] p-5">
+              <div class="font-display text-sm font-semibold text-amber-300" data-i18n="capNotTitle">What it does NOT do (v0.1.0 Limitations)</div>
+              <ul class="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-slate-300">
+                <li data-i18n="capNot1">Does not distribute Microsoft Windows ISOs or product keys — supply your own official ISO and license.</li>
+                <li data-i18n="capNot2">Does not support Windows 10 or ARM64 ISOs (Windows 11 x64 only).</li>
+                <li data-i18n="capNot3">Does not run in-place upgrades of existing Windows installs (clean install media only).</li>
+                <li data-i18n="capNot4">Generic Driver Mode omits vendor-specific Wi-Fi/GPU/printer drivers — enable All Drivers for bare-metal laptops without Ethernet.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Build from Source -->
+        <section id="build-from-source" tabindex="-1" class="doc-section border-t border-white/[0.06] pt-10">
+          <h2 class="font-display text-2xl font-bold text-white" data-i18n="hBuild">Build from Source</h2>
+          <pre class="mt-4 overflow-x-auto rounded-xl border border-white/10 bg-[#0b0f18] p-4 font-mono text-xs text-slate-200"><code># 1. Build Tailwind CSS utilities
+npm install
+npm run build:css
+
+# 2. Compile native Win32 GDI executable via Ract v0.1.0
+$env:RUSTFLAGS = "-C link-arg=/STACK:16777216"
+cargo build --release --no-default-features --features backend-win32-gdi</code></pre>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Right On-This-Page Scrollspy TOC -->
+    <aside class="sticky top-16 hidden h-[calc(100vh-4rem)] w-56 shrink-0 px-4 py-8 xl:block">
+      <div class="mb-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500" data-i18n="onThisPage">On this page</div>
+      <nav class="toc-nav space-y-1 border-l border-white/[0.08] text-xs text-slate-400" aria-label="On this page">
+        <a href="#overview" data-i18n="tocOverview">What is Pico11 Builder?</a>
+        <a href="#quickstart" data-i18n="tocQuick">Quick Start</a>
+        <a href="#builder-options" data-i18n="tocOpts">Every Option Explained</a>
+        <a href="#builder-config">pico11.config.json</a>
+        <a href="#capabilities" data-i18n="tocCap">What It Does / Doesn't</a>
+        <a href="#build-from-source" data-i18n="tocBuild">Build from Source</a>
+      </nav>
+    </aside>
+  </div>
+
+  <script>
+    const tocLinks = Array.from(document.querySelectorAll('.toc-nav a'));
+    if (CSS.supports('scroll-target-group: auto')) {
+      const syncAria = () => {
+        const cur = document.querySelector('.toc-nav a:target-current');
+        tocLinks.forEach((a) => a.setAttribute('aria-current', a === cur ? 'true' : 'false'));
+      };
+      syncAria();
+      document.addEventListener('scrollend', syncAria);
+    } else {
+      const sections = document.querySelectorAll('main section[id]');
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = '#' + entry.target.id;
+            tocLinks.forEach((a) => {
+              const active = a.getAttribute('href') === id;
+              a.classList.toggle('target-current', active);
+              a.setAttribute('aria-current', active ? 'true' : 'false');
+            });
+          }
+        });
+      }, { rootMargin: '-20% 0px -65% 0px' });
+      sections.forEach((s) => obs.observe(s));
+    }
+
+    const I18N = {
+      en: {
+        navHome: 'Overview', grpStart: 'Getting Started', grpRef: 'Reference', onThisPage: 'On this page',
+        tocOverview: 'What is Pico11 Builder?', tocQuick: 'Quick Start', tocOpts: 'Every Option Explained',
+        tocCap: "What It Does / Doesn't", tocBuild: 'Build from Source',
+        hOverview: 'What is Pico11 Builder?',
+        pOverview: 'Pico11 Builder (Pico11-Builder.exe) is a native Fluent Dark desktop application built on Ract v0.1.0 that transforms any official Microsoft Windows 11 x64 ISO into a clean, bootable UEFI + BIOS image (~3.39 GB).',
+        hQuick: 'Quick Start', pQuick: 'Follow these 3 steps to generate and boot your first minimal Pico11 ISO:',
+        s1Title: 'Download an official Windows 11 x64 ISO', s1Body: 'Grab any official Windows 11 23H2/24H2 x64 ISO directly from Microsoft. Pico11 Builder inspects install.wim / install.esd in under 1 second to verify compatibility.',
+        s2Title: 'Run Pico11-Builder.exe and configure your profile', s2Body: 'Select your source ISO, pick PicoShell v0.1.0 or Explorer, toggle Edge/Defender/Drivers/RamTrim, choose an output folder, and click "Gerar Pico11 ISO".',
+        s3Title: 'Boot via USB (Rufus / Ventoy) or QEMU / VMware', s3Body: 'The generated ISO boots on both UEFI and Legacy BIOS, bypasses TPM/Secure Boot/RAM checks, creates a local Pico11 account automatically, and boots directly into your selected shell.',
+        hOpts: 'Every Optimization Option Explained', pOpts: 'Each toggle in Pico11-Builder.exe maps directly to a deterministic cut or injection in iso-engine.mjs:',
+        thOpt: 'Option', thDef: 'Default', thDesc: 'What it does',
+        optShell: 'Injects PicoShell.exe v0.1.0 + VC++ runtime DLLs, sets Winlogon\\Shell, and removes heavy SystemApps post-Setup. Switch to Explorer for classic Windows shell.',
+        optEdge: 'Keeps Microsoft Edge installed (~420 MB). Turn OFF for headless/offline minimal builds (~3.39 GB ISO).',
+        optDef: 'When ON, preserves WinDefend service + MpCmdRun.exe (live signature updates & scans integrated into PicoShell).',
+        optRam: 'Configures a 256 MB pagefile and injects RamTrim.exe to periodically trim working sets, dropping idle OS RAM to ~167 MB.',
+        optDrv: 'When OFF, keeps only generic essential drivers (NVMe, SATA/AHCI, USB, HID, Display, Audio, Network, VirtIO) — removes ~620 non-generic packages (~520 MB saved).',
+        optBypass: 'Injects autounattend.xml bypassing TPM 2.0, Secure Boot, RAM checks, and Microsoft Account OOBE (auto-creates local user Pico11).',
+        pConfig: 'Configure automatic PicoShell binary downloads directly from GitHub Releases:',
+        hCap: 'What Pico11 Builder Does & Does Not Do (v0.1.0)',
+        capDoTitle: 'What it does (Included in v0.1.0)',
+        capDo1: 'Inspects official Windows 11 x64 WIM/ESD images in <1 second.',
+        capDo2: 'Trims bloatware, WinSxS, and non-generic OEM drivers deterministically while keeping Winre.wim intact.',
+        capDo3: 'Injects PicoShell v0.1.0 (or Explorer), VC++ DLLs, RamTrim, and autounattend.xml OOBE/TPM bypass.',
+        capDo4: 'Exports LZMS-compressed bootable UEFI + Legacy BIOS ISOs (~3.39 GB minimal).',
+        capNotTitle: 'What it does NOT do (v0.1.0 Limitations)',
+        capNot1: 'Does not distribute Microsoft Windows ISOs or product keys — supply your own official ISO and license.',
+        capNot2: 'Does not support Windows 10 or ARM64 ISOs (Windows 11 x64 only).',
+        capNot3: 'Does not run in-place upgrades of existing Windows installs (clean install media only).',
+        capNot4: 'Generic Driver Mode omits vendor-specific Wi-Fi/GPU/printer drivers — enable All Drivers for bare-metal laptops without Ethernet.',
+        hBuild: 'Build from Source'
+      },
+      pt: {
+        navHome: 'Visão Geral', grpStart: 'Começando', grpRef: 'Referência', onThisPage: 'Nesta página',
+        tocOverview: 'O que é o Pico11 Builder?', tocQuick: 'Como iniciar', tocOpts: 'Cada opção explicada',
+        tocCap: 'O que faz / Não faz', tocBuild: 'Compilar do Código',
+        hOverview: 'O que é o Pico11 Builder?',
+        pOverview: 'O Pico11 Builder (Pico11-Builder.exe) é um aplicativo desktop nativo Fluent Dark sobre Ract v0.1.0 que transforma qualquer ISO oficial do Windows 11 x64 em uma imagem limpa e bootável UEFI + BIOS (~3,39 GB).',
+        hQuick: 'Como iniciar (Quick Start)', pQuick: 'Siga estes 3 passos para gerar e iniciar sua primeira ISO enxuta do Pico11:',
+        s1Title: 'Baixe uma ISO oficial do Windows 11 x64', s1Body: 'Use qualquer ISO oficial do Windows 11 23H2/24H2 x64 da Microsoft. O Pico11 Builder analisa install.wim / install.esd em menos de 1 segundo para validar a compatibilidade.',
+        s2Title: 'Abra o Pico11-Builder.exe e escolha seu perfil', s2Body: 'Selecione a ISO original, escolha PicoShell v0.1.0 ou Explorer, ative/desative Edge, Defender, Drivers e RamTrim, escolha a pasta de destino e clique em "Gerar Pico11 ISO".',
+        s3Title: 'Dê boot via Pendrive (Rufus / Ventoy) ou QEMU / VMware', s3Body: 'A ISO gerada funciona em UEFI e BIOS Legacy, ignora TPM 2.0 / Secure Boot / RAM, cria automaticamente a conta local Pico11 e inicia direto no shell escolhido.',
+        hOpts: 'Cada Opção de Otimização Explicada', pOpts: 'Cada chave no Pico11-Builder.exe corresponde a um corte ou injeção determinística no iso-engine.mjs:',
+        thOpt: 'Opção', thDef: 'Padrão', thDesc: 'O que faz',
+        optShell: 'Injeta PicoShell.exe v0.1.0 + DLLs VC++, configura Winlogon\\Shell e remove SystemApps pesados após o Setup. Troque para Explorer se preferir o shell clássico.',
+        optEdge: 'Mantém o Microsoft Edge instalado (~420 MB). Desative para builds mínimos/offline (~3,39 GB na ISO).',
+        optDef: 'Quando ativo, mantém o serviço WinDefend + MpCmdRun.exe (atualização de definições e varreduras integradas ao PicoShell).',
+        optRam: 'Configura pagefile de 256 MB e injeta o RamTrim.exe para limpar working sets periodicamente, derrubando a RAM em idle para ~167 MB.',
+        optDrv: 'Quando desativado, mantém apenas drivers genéricos essenciais (NVMe, SATA/AHCI, USB, HID, Vídeo, Áudio, Rede, VirtIO) — remove ~620 pacotes (~520 MB economizados).',
+        optBypass: 'Injeta autounattend.xml removendo exigência de TPM 2.0, Secure Boot, RAM e conta Microsoft no OOBE (cria usuário local Pico11 automaticamente).',
+        pConfig: 'Configure o download automático do binário do PicoShell direto do GitHub Releases:',
+        hCap: 'O que o Pico11 Builder Faz e o que NÃO Faz (v0.1.0)',
+        capDoTitle: 'O que faz (Incluído na v0.1.0)',
+        capDo1: 'Inspeciona imagens WIM/ESD oficiais do Windows 11 x64 em menos de 1 segundo.',
+        capDo2: 'Remove bloatware, WinSxS e drivers OEM não-genéricos de forma determinística mantendo o Winre.wim intacto.',
+        capDo3: 'Injeta PicoShell v0.1.0 (ou Explorer), DLLs VC++, RamTrim e bypass de TPM/Secure Boot/OOBE via autounattend.xml.',
+        capDo4: 'Exporta ISOs bootáveis UEFI + BIOS Legacy comprimidas em LZMS (~3,39 GB mínimo).',
+        capNotTitle: 'O que NÃO faz (Limitações da v0.1.0)',
+        capNot1: 'Não distribui ISOs nem chaves da Microsoft — forneça sua própria ISO oficial e licença.',
+        capNot2: 'Não suporta Windows 10 ou ISOs ARM64 (somente Windows 11 x64).',
+        capNot3: 'Não faz upgrade in-place de instalações existentes (voltado para instalação limpa).',
+        capNot4: 'O modo Drivers Genéricos omite drivers OEM de Wi-Fi/GPU/impressora — ative Todos os Drivers em notebooks sem cabo de rede.',
+        hBuild: 'Compilar do Código-Fonte'
+      }
+    };
+    function setLang(lang) {
+      const dict = I18N[lang] || I18N.en;
+      document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+      localStorage.setItem('pico11_lang', lang);
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.getElementById('doc-search').placeholder = lang === 'pt' ? 'Filtrar documentação...' : 'Filter documentation...';
+      document.getElementById('btn-en').className = lang === 'en' ? 'rounded-md bg-blue-500/20 px-2 py-1 text-blue-300' : 'rounded-md px-2 py-1 text-slate-400 hover:text-white';
+      document.getElementById('btn-pt').className = lang === 'pt' ? 'rounded-md bg-blue-500/20 px-2 py-1 text-blue-300' : 'rounded-md px-2 py-1 text-slate-400 hover:text-white';
+    }
+    function filterDocs(q) {
+      const term = (q || '').trim().toLowerCase();
+      document.querySelectorAll('.doc-section').forEach((sec) => {
+        sec.style.display = !term || sec.textContent.toLowerCase().includes(term) ? '' : 'none';
+      });
+    }
+    const qLang = new URLSearchParams(location.search).get('lang');
+    const saved = qLang || localStorage.getItem('pico11_lang') || (navigator.language.toLowerCase().startsWith('pt') ? 'pt' : 'en');
+    setLang(saved === 'pt' ? 'pt' : 'en');
+  </script>
+</body>
+</html>

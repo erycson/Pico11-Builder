@@ -1,0 +1,16 @@
+{
+  "name": "pico11-iso-builder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Construtor de ISO otimizada do Windows 11 (Pico11) em JavaScript + Ract",
+  "scripts": {
+    "start": "node server.mjs",
+    "build-iso": "node iso-engine.mjs",
+    "build:css": "tailwindcss -c tailwind.config.cjs -i ui/input.css -o ui/bundle.css"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}

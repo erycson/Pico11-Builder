@@ -1,0 +1,13 @@
+target/
+dist/
+node_modules/
+_pico11_work_*/
+pico11-builds/
+Pico11-Builder.exe
+assets/PicoShell.exe
+tools/ract-runner.exe
+*.iso
+*.wim
+*.esd
+*.log
+*.ppm

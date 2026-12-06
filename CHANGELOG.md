@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to **Pico11 ISO Builder** are documented in this file.
+
+## [v0.1.0] - 2026-12-06
+
+First official release of **Pico11 ISO Builder (`Pico11-Builder.exe`)**.
+
+### Added
+- **Native Fluent Dark Desktop App (`Pico11-Builder.exe`)** built with React + Tailwind CSS v3 on [Ract v0.1.0](https://github.com/erycson/ract/releases/tag/v0.1.0) (`backend-win32-gdi` + in-memory native bridge), complete with embedded multi-resolution Windows `.ico` icon in Explorer, taskbar, and titlebar.
+- **Bundled `PicoShell.exe v0.1.0`:** ships synced with the first stable release of Pico11 Shell (official Windows 11 icons &amp; logo, 144 FPS Win32 input engine, dynamic Windows Registry context menus, and trimmed-OS DLL compatibility).
+- **Fast `<1s` ISO Detection &amp; Compatibility Check:** inspects official Windows 11 x64 ISOs (`install.wim` / `install.esd`), displays build/arch/language/size, and warns via modal if an ISO is incompatible.
+- **Optimization Profile Controls:**
+  - Graphical Shell switcher: **PicoShell** (ultra-light native shell) or **Explorer**.
+  - Toggleable **Microsoft Edge**, **Windows Defender**, **Dynamic Pagefile (256 MB + RamTrim)**, **All Drivers vs. Generic Drivers only**, and **TPM 2.0 / Secure Boot / RAM bypass + local account**.
+- **Windows 11 24H2 Bootable ISO Engine (`iso-engine.mjs`):**
+  - Preserves `Winre.wim` for clean Setup extraction, automates local account `Pico11` + OOBE bypass via `autounattend.xml`, trims `WinSxS` and non-generic drivers safely, bundles VC++ runtime DLLs for clean installs, and removes `SystemApps` post-Setup via `SetupComplete.cmd`.
+  - Produces UEFI + BIOS bootable LZMS-compressed ISOs (~3.39 GB minimal).
+- **PicoShell Auto-Download Hook:** `pico11.config.json` supports pulling the latest `PicoShell.exe` directly from GitHub Releases.
+- **Automated GitHub Actions Release Workflow** with SHA-256 checksums.

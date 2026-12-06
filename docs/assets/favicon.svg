@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#090b0f"/>
+  <!-- Isometric Pico11 P (Builder Cobalt-Indigo Variant) -->
+  <path d="M16 14L27 8L27 25L41 31L41 40L27 46L27 56L16 50V14Z" fill="#60a5fa" fill-opacity="0.16" stroke="#60a5fa" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16 14L25 18.5V43.5L16 49V14Z" fill="#38bdf8"/>
+  <path d="M27 8L40 14.5V25L27 19V8Z" fill="#60a5fa"/>
+  <path d="M42 15.5L51 20V35.5L42 40V15.5Z" fill="#818cf8"/>
+  <path d="M27 33L40 27.5V38L27 43.5V33Z" fill="#6366f1"/>
+  <!-- Subtle ISO disc ring glint -->
+  <circle cx="46.5" cy="27.5" r="3" stroke="#e0e7ff" stroke-width="1.3" stroke-opacity="0.9"/>
+</svg>

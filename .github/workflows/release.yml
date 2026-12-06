@@ -1,0 +1,103 @@
+name: Release Pico11 ISO Builder
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Build Tailwind CSS & Verify Engine
+        run: |
+          npm ci
+          npm run build:css
+          node --check iso-engine.mjs
+          node --check server.mjs
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build & Package Pico11-Builder.exe (with latest PicoShell release)
+        shell: pwsh
+        env:
+          RUSTFLAGS: "-C link-arg=/STACK:16777216"
+          REL_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          cargo build --release --no-default-features --features backend-win32-gdi
+          New-Item -ItemType Directory -Force -Path dist\pico11-builder | Out-Null
+          Copy-Item target\release\pico11-builder.exe dist\pico11-builder\Pico11-Builder.exe -Force
+          Copy-Item iso-engine.mjs, server.mjs, package.json, pico11.config.json, LICENSE, README.md, CHANGELOG.md dist\pico11-builder\ -Force
+          if (Test-Path tools) {
+            New-Item -ItemType Directory -Force -Path dist\pico11-builder\tools | Out-Null
+            Get-ChildItem tools -File | Where-Object { $_.Name -ne 'ract-runner.exe' } | ForEach-Object {
+              Copy-Item $_.FullName dist\pico11-builder\tools\ -Force
+            }
+          }
+          if (Test-Path assets) {
+            Copy-Item assets dist\pico11-builder\assets -Recurse -Force
+          } else {
+            New-Item -ItemType Directory -Force -Path dist\pico11-builder\assets | Out-Null
+          }
+
+          # Pull latest PicoShell.exe release automatically (runtime iso-engine.mjs also auto-updates from GitHub Releases)
+          $cfg = Get-Content pico11.config.json -Raw | ConvertFrom-Json
+          $repo = if ($cfg.picoshellRepo) { $cfg.picoshellRepo } else { "erycson/pico11-shell" }
+          $asset = if ($cfg.picoshellAssetName) { $cfg.picoshellAssetName } else { "PicoShell.exe" }
+          $dlUrl = "https://github.com/$repo/releases/latest/download/$asset"
+          Write-Host "Fetching latest PicoShell release from $dlUrl ..."
+          try {
+            Invoke-WebRequest -Uri $dlUrl -OutFile "dist\pico11-builder\assets\$asset" -UseBasicParsing
+            Write-Host "Bundled latest $asset from $repo."
+          } catch {
+            Write-Warning "Could not pre-bundle latest $asset ($($_.Exception.Message)); Builder will download it at runtime from $repo."
+          }
+
+          $zipName = "pico11-builder-$env:REL_TAG-win-x64.zip"
+          Compress-Archive -Path dist\pico11-builder\* -DestinationPath "dist\$zipName" -Force
+          Copy-Item dist\pico11-builder\Pico11-Builder.exe dist\Pico11-Builder.exe -Force
+          Remove-Item dist\pico11-builder -Recurse -Force
+
+      - name: Compute SHA256 Checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem dist -File | Sort-Object Name | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)"
+          } | Set-Content dist\SHA256SUMS.txt -Encoding ASCII
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: "Pico11 ISO Builder ${{ inputs.tag || github.ref_name }}"
+          body_path: CHANGELOG.md
+          prerelease: ${{ contains(inputs.tag || github.ref_name, '-rc') || contains(inputs.tag || github.ref_name, '-alpha') || contains(inputs.tag || github.ref_name, '-beta') }}
+          files: |
+            dist/Pico11-Builder.exe
+            dist/pico11-builder-*-win-x64.zip
+            dist/SHA256SUMS.txt
