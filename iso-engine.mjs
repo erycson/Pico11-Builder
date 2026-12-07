@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TOOLS = path.join(__dirname, "tools");
 const ASSETS = path.join(__dirname, "assets");
+const SRC_BIN = path.join(__dirname, "src", "bin");
 
 const SEVEN_ZIP = path.join(TOOLS, "7z.exe");
 const WIMLIB = path.join(TOOLS, "wimlib-imagex.exe");
@@ -220,7 +221,20 @@ function parsePercent(line) {
   return m ? Math.min(100, Math.max(0, parseFloat(m[1]))) : null;
 }
 
-function buildSetupCompleteCmd({ shell, withBrowser, withDefender, pagefile }) {
+async function ensureNativeTool(exeName, rsName, onLog) {
+  const outExe = path.join(ASSETS, exeName);
+  if (fs.existsSync(outExe)) return outExe;
+  const srcRs = path.join(SRC_BIN, rsName);
+  if (!fs.existsSync(srcRs)) {
+    throw new Error(`Fonte ${rsName} nao encontrada em ${SRC_BIN}`);
+  }
+  fs.mkdirSync(ASSETS, { recursive: true });
+  if (onLog) onLog(`Compilando ${exeName} a partir de src/bin/${rsName}...`);
+  await runTool("rustc", ["--edition", "2021", "-C", "opt-level=s", "-C", "strip=symbols", "-o", outExe, srcRs], onLog);
+  return outExe;
+}
+
+function buildSetupCompleteCmd({ shell, withBrowser, withDefender, pagefile, withRamTrim }) {
   const disableSvcs = [
     "DiagTrack", "dmwappushservice", "SysMain", "WSearch", "MapsBroker",
     "RetailDemo", "WerSvc", "EventLog", "SENS", "FontCache",
@@ -261,14 +275,19 @@ function buildSetupCompleteCmd({ shell, withBrowser, withDefender, pagefile }) {
     '  reg add "%%K" /v Start /t REG_DWORD /d 0 /f >nul 2>&1',
     ")",
     "",
-    "rem Neutralizar SearchHost e CrossDeviceResume com NoOp.exe (3 KB)",
+    "rem Neutralizar SearchHost e CrossDeviceResume com NoOp.exe",
     'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\SearchHost.exe" /v Debugger /t REG_SZ /d "C:\\Windows\\System32\\NoOp.exe" /f >nul 2>&1',
     'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\CrossDeviceResume.exe" /v Debugger /t REG_SZ /d "C:\\Windows\\System32\\NoOp.exe" /f >nul 2>&1',
-    "",
-    "rem Registrar RamTrim.exe no boot",
-    'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run" /v Pico11RamTrim /t REG_SZ /d "C:\\Windows\\RamTrim.exe" /f >nul 2>&1',
     ""
   );
+
+  if (withRamTrim) {
+    lines.push(
+      "rem Registrar RamTrim.exe no boot",
+      'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run" /v Pico11RamTrim /t REG_SZ /d "C:\\Windows\\RamTrim.exe" /f >nul 2>&1',
+      ""
+    );
+  }
 
   if (pagefile > 0) {
     lines.push(
@@ -498,6 +517,7 @@ export async function buildPico11Iso(opts, onProgress) {
     withDefender = false,
     allDrivers = false,
     pagefile = 256,
+    withRamTrim = true,
     bypassChecks = true,
   } = opts;
 
@@ -550,7 +570,7 @@ export async function buildPico11Iso(opts, onProgress) {
     // 3. Apply Pico11 cuts & inject assets directly into WIM via wimlib-imagex update
     log("3/5 Aplicando cortes do Pico11 e injetando assets...", 50, "Gerando SetupComplete.cmd e lista de cortes...");
     const setupCompletePath = path.join(workDir, "SetupComplete.cmd");
-    fs.writeFileSync(setupCompletePath, buildSetupCompleteCmd({ shell, withBrowser, withDefender, pagefile }), "ascii");
+    fs.writeFileSync(setupCompletePath, buildSetupCompleteCmd({ shell, withBrowser, withDefender, pagefile, withRamTrim }), "ascii");
 
     const cmds = [
       'delete --recursive --force "\\Program Files\\WindowsApps"',
@@ -587,10 +607,14 @@ export async function buildPico11Iso(opts, onProgress) {
       'delete --force "\\Windows\\Fonts\\simsun.ttc"',
       'delete --force "\\Windows\\Fonts\\msjh.ttc"',
       'delete --force "\\Windows\\Fonts\\msjhbd.ttc"',
-      `add "${path.join(ASSETS, "RamTrim.exe")}" "\\Windows\\RamTrim.exe"`,
-      `add "${path.join(ASSETS, "NoOp.exe")}" "\\Windows\\System32\\NoOp.exe"`,
+      `add "${await ensureNativeTool("NoOp.exe", "noop.rs", (m) => log("3/5 Preparando ferramentas nativas...", 50, m))}" "\\Windows\\System32\\NoOp.exe"`,
       `add "${setupCompletePath}" "\\Windows\\Setup\\Scripts\\SetupComplete.cmd"`,
     ];
+
+    if (withRamTrim) {
+      const ramTrimExe = await ensureNativeTool("RamTrim.exe", "ramtrim.rs", (m) => log("3/5 Preparando ferramentas nativas...", 50, m));
+      cmds.push(`add "${ramTrimExe}" "\\Windows\\RamTrim.exe"`);
+    }
 
     if (!withDefender) {
       cmds.push(
@@ -703,7 +727,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     })
   );
   if (!args.iso || !args.out) {
-    console.error("Uso: node iso-engine.mjs --iso=<origem.iso> --out=<pasta> [--shell=picoshell|explorer] [--edge=true|false] [--pagefile=256|0] [--bypass=true|false]");
+    console.error("Uso: node iso-engine.mjs --iso=<origem.iso> --out=<pasta> [--shell=picoshell|explorer] [--edge=true|false] [--pagefile=256|0] [--ramtrim=true|false] [--bypass=true|false]");
     process.exit(1);
   }
   buildPico11Iso(
@@ -715,6 +739,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       withDefender: args.defender === "true",
       allDrivers: args.allDrivers === "true",
       pagefile: parseInt(args.pagefile ?? "256", 10),
+      withRamTrim: args.ramtrim !== "false",
       bypassChecks: args.bypass !== "false",
     },
     ({ step, progress, msg }) => console.log(`[${progress}%] ${step} ${msg || ""}`)

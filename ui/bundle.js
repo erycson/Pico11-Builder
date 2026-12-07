@@ -15,7 +15,8 @@ const STRINGS = {
     shellLbl: "Graphical Shell",
     edgeLbl: "Include Browser (Microsoft Edge)",
     defLbl: "Windows Defender (Antivirus)",
-    ramLbl: "Dynamic Pagefile (256 MB + RamTrim)",
+    ramLbl: "Dynamic Pagefile (256 MB)",
+    ramTrimLbl: "Include RamTrim.exe",
     drvLbl: "Include All Drivers",
     bypassLbl: "Bypass TPM 2.0, Secure Boot & RAM",
     step3: "3. Output Folder",
@@ -44,7 +45,8 @@ const STRINGS = {
     shellLbl: "Shell Gr\u00e1fico",
     edgeLbl: "Incluir Navegador (Microsoft Edge)",
     defLbl: "Windows Defender (Antiv\u00edrus)",
-    ramLbl: "Pagefile Din\u00e2mico (256 MB + RamTrim)",
+    ramLbl: "Pagefile Din\u00e2mico (256 MB)",
+    ramTrimLbl: "Incluir RamTrim.exe",
     drvLbl: "Incluir Todos os Drivers",
     bypassLbl: "Bypass TPM 2.0, Secure Boot e RAM",
     step3: "3. Pasta de Destino",
@@ -121,6 +123,7 @@ function App() {
   const [withDefender, setWithDefender] = React.useState(false);
   const [allDrivers, setAllDrivers] = React.useState(false);
   const [pagefile, setPagefile] = React.useState(true);
+  const [withRamTrim, setWithRamTrim] = React.useState(true);
   const [bypassChecks, setBypassChecks] = React.useState(true);
 
   const [building, setBuilding] = React.useState(false);
@@ -228,6 +231,7 @@ function App() {
       withDefender,
       allDrivers,
       pagefile: pagefile ? 256 : 0,
+      withRamTrim,
       bypassChecks,
     })
       .then((d) => {
@@ -315,12 +319,12 @@ function App() {
         React.createElement(
           "div",
           { className: "w-[424px] flex flex-col" },
-          React.createElement("div", { className: "text-[20px] text-[#e6edf3] mb-3" }, T.step2),
+          React.createElement("div", { className: "text-[20px] text-[#e6edf3] mb-2" }, T.step2),
 
           React.createElement(
             "div",
-            { className: "w-[424px] h-[39px] flex flex-row items-center justify-between border-t border-b border-[#2b333f]" },
-            React.createElement("div", { className: "text-[14px] text-[#cfd8e3]" }, T.shellLbl),
+            { className: "w-[424px] h-[34px] flex flex-row items-center justify-between border-t border-b border-[#2b333f]" },
+            React.createElement("div", { className: "text-[13px] text-[#cfd8e3]" }, T.shellLbl),
             React.createElement(
               "div",
               { className: "flex flex-row bg-[#151a22] border border-[#343e4c] rounded-[6px] p-[2px] gap-[2px]" },
@@ -349,36 +353,43 @@ function App() {
 
           React.createElement(
             "div",
-            { className: "w-[424px] h-[39px] flex flex-row items-center justify-between border-b border-[#2b333f]" },
-            React.createElement("div", { className: "text-[14px] text-[#cfd8e3]" }, T.edgeLbl),
+            { className: "w-[424px] h-[34px] flex flex-row items-center justify-between border-b border-[#2b333f]" },
+            React.createElement("div", { className: "text-[13px] text-[#cfd8e3]" }, T.edgeLbl),
             React.createElement(Toggle, { value: withBrowser, onToggle: () => !building && setWithBrowser(!withBrowser) })
           ),
 
           React.createElement(
             "div",
-            { className: "w-[424px] h-[39px] flex flex-row items-center justify-between border-b border-[#2b333f]" },
-            React.createElement("div", { className: "text-[14px] text-[#cfd8e3]" }, T.defLbl),
+            { className: "w-[424px] h-[34px] flex flex-row items-center justify-between border-b border-[#2b333f]" },
+            React.createElement("div", { className: "text-[13px] text-[#cfd8e3]" }, T.defLbl),
             React.createElement(Toggle, { value: withDefender, onToggle: () => !building && setWithDefender(!withDefender) })
           ),
 
           React.createElement(
             "div",
-            { className: "w-[424px] h-[39px] flex flex-row items-center justify-between border-b border-[#2b333f]" },
-            React.createElement("div", { className: "text-[14px] text-[#cfd8e3]" }, T.ramLbl),
+            { className: "w-[424px] h-[34px] flex flex-row items-center justify-between border-b border-[#2b333f]" },
+            React.createElement("div", { className: "text-[13px] text-[#cfd8e3]" }, T.ramLbl),
             React.createElement(Toggle, { value: pagefile, onToggle: () => !building && setPagefile(!pagefile) })
           ),
 
           React.createElement(
             "div",
-            { className: "w-[424px] h-[39px] flex flex-row items-center justify-between border-b border-[#2b333f]" },
-            React.createElement("div", { className: "text-[14px] text-[#cfd8e3]" }, T.drvLbl),
+            { className: "w-[424px] h-[34px] flex flex-row items-center justify-between border-b border-[#2b333f]" },
+            React.createElement("div", { className: "text-[13px] text-[#cfd8e3]" }, T.ramTrimLbl),
+            React.createElement(Toggle, { value: withRamTrim, onToggle: () => !building && setWithRamTrim(!withRamTrim) })
+          ),
+
+          React.createElement(
+            "div",
+            { className: "w-[424px] h-[34px] flex flex-row items-center justify-between border-b border-[#2b333f]" },
+            React.createElement("div", { className: "text-[13px] text-[#cfd8e3]" }, T.drvLbl),
             React.createElement(Toggle, { value: allDrivers, onToggle: () => !building && setAllDrivers(!allDrivers) })
           ),
 
           React.createElement(
             "div",
-            { className: "w-[424px] h-[39px] flex flex-row items-center justify-between border-b border-[#2b333f]" },
-            React.createElement("div", { className: "text-[14px] text-[#cfd8e3]" }, T.bypassLbl),
+            { className: "w-[424px] h-[34px] flex flex-row items-center justify-between border-b border-[#2b333f]" },
+            React.createElement("div", { className: "text-[13px] text-[#cfd8e3]" }, T.bypassLbl),
             React.createElement(Toggle, { value: bypassChecks, onToggle: () => !building && setBypassChecks(!bypassChecks) })
           )
         )

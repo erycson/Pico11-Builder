@@ -89,7 +89,7 @@
           </svg>
           <span class="font-display text-lg font-bold text-white">Pico11 <span class="font-normal text-blue-400">Builder</span></span>
         </a>
-        <span class="hidden rounded-md border border-indigo-400/25 bg-indigo-400/10 px-2 py-0.5 font-mono text-[11px] text-indigo-300 sm:inline">Docs • v0.1.0</span>
+        <span class="hidden rounded-md border border-indigo-400/25 bg-indigo-400/10 px-2 py-0.5 font-mono text-[11px] text-indigo-300 sm:inline">Docs • v0.1.1</span>
       </div>
 
       <div class="mx-4 hidden max-w-md flex-1 md:block">
@@ -140,7 +140,7 @@
 
         <!-- 1. Overview -->
         <section id="overview" tabindex="-1" class="doc-section">
-          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1 font-mono text-xs text-indigo-300">Pico11 Builder • v0.1.0 • MIT</div>
+          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1 font-mono text-xs text-indigo-300">Pico11 Builder • v0.1.1 • MIT</div>
           <h1 class="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl" data-i18n="hOverview">What is Pico11 Builder?</h1>
           <p class="mt-4 text-base leading-relaxed text-slate-300" data-i18n="pOverview">
             Pico11 Builder (<code class="font-mono text-sm text-blue-300">Pico11-Builder.exe</code>) is a native Fluent Dark desktop application built on Ract v0.1.0 that transforms any official Microsoft Windows 11 x64 ISO into a clean, bootable UEFI + BIOS image (~3.39 GB).
@@ -205,9 +205,14 @@
                   <td class="px-4 py-3" data-i18n="optDef">When ON, preserves WinDefend service + MpCmdRun.exe (live signature updates &amp; scans integrated into PicoShell).</td>
                 </tr>
                 <tr>
-                  <th scope="row" class="px-4 py-3 font-medium text-white">Pagefile Dinâmico + RamTrim</th>
+                  <th scope="row" class="px-4 py-3 font-medium text-white">Pagefile Dinâmico (256 MB)</th>
                   <td class="px-4 py-3 font-mono text-xs text-blue-300">ON</td>
-                  <td class="px-4 py-3" data-i18n="optRam">Configures a 256 MB pagefile and injects RamTrim.exe to periodically trim working sets, dropping idle OS RAM to ~167 MB.</td>
+                  <td class="px-4 py-3" data-i18n="optRam">Configures a 256 MB pagefile (<code class="font-mono text-xs">--pagefile=256|0</code>).</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="px-4 py-3 font-medium text-white">Incluir RamTrim.exe</th>
+                  <td class="px-4 py-3 font-mono text-xs text-blue-300">ON</td>
+                  <td class="px-4 py-3" data-i18n="optRamTrim">Injects <code class="font-mono text-xs">RamTrim.exe</code> (built from <code class="font-mono text-xs">src/bin/ramtrim.rs</code>). Turn OFF (<code class="font-mono text-xs">--ramtrim=false</code>) to omit it and rely on PicoShell's built-in <code class="font-mono text-xs">SetProcessWorkingSetSize</code>.</td>
                 </tr>
                 <tr>
                   <th scope="row" class="px-4 py-3 font-medium text-white">Incluir Todos os Drivers</th>

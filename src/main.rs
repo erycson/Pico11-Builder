@@ -272,6 +272,7 @@ fn main() {
                 let defender = json_get_bool(&body, "withDefender", false);
                 let all_drv = json_get_bool(&body, "allDrivers", false);
                 let pagefile = json_get_num(&body, "pagefile", 256);
+                let with_ram_trim = json_get_bool(&body, "withRamTrim", true);
                 let bypass = json_get_bool(&body, "bypassChecks", true);
 
                 {
@@ -302,6 +303,7 @@ fn main() {
                         format!("--defender={}", defender),
                         format!("--allDrivers={}", all_drv),
                         format!("--pagefile={}", pagefile),
+                        format!("--ramtrim={}", with_ram_trim),
                         format!("--bypass={}", bypass),
                     ];
                     let child = Command::new("node")

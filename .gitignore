@@ -5,6 +5,8 @@ _pico11_work_*/
 pico11-builds/
 Pico11-Builder.exe
 assets/PicoShell.exe
+assets/RamTrim.exe
+assets/NoOp.exe
 tools/ract-runner.exe
 *.iso
 *.wim

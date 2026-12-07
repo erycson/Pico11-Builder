@@ -2,6 +2,13 @@
 
 All notable changes to **Pico11 ISO Builder** are documented in this file.
 
+## [v0.1.1] - 2026-12-07
+
+### Added & Changed
+- **Published `RamTrim.exe` &amp; `NoOp.exe` Rust Source Code:** added [`src/bin/ramtrim.rs`](src/bin/ramtrim.rs) and [`src/bin/noop.rs`](src/bin/noop.rs) directly in the repository and removed pre-compiled binaries from Git tracking.
+- **Built from Source in CI &amp; Releases:** `.github/workflows/ci.yml` and `.github/workflows/release.yml` now compile `Pico11-Builder.exe`, `RamTrim.exe`, and `NoOp.exe` from Rust source in a single `cargo build --release --bins` step. Running `iso-engine.mjs` directly from source also compiles them with `rustc` on-demand if missing.
+- **Optional `RamTrim.exe` Toggle:** added an explicit **Include RamTrim.exe** toggle in the UI and `--ramtrim=true|false` CLI flag in `iso-engine.mjs` so users can build images without `RamTrim.exe` (e.g., relying on `PicoShell`'s built-in `SetProcessWorkingSetSize`).
+
 ## [v0.1.0] - 2026-12-06
 
 First official release of **Pico11 ISO Builder (`Pico11-Builder.exe`)**.

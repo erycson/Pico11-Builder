@@ -13,8 +13,8 @@
   <a href="https://github.com/erycson/pico11-builder/actions/workflows/release.yml">
     <img src="https://github.com/erycson/pico11-builder/actions/workflows/release.yml/badge.svg" alt="Build Status" />
   </a>
-  <a href="https://github.com/erycson/pico11-builder/releases/tag/v0.1.0">
-    <img src="https://img.shields.io/badge/release-v0.1.0-22d3ee" alt="Release v0.1.0" />
+  <a href="https://github.com/erycson/pico11-builder/releases/tag/v0.1.1">
+    <img src="https://img.shields.io/badge/release-v0.1.1-22d3ee" alt="Release v0.1.1" />
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" />
@@ -42,7 +42,8 @@
   - **Shell Gráfico:** `PicoShell v0.1.0` (ultra-light native shell) or classic Windows `Explorer`.
   - **Microsoft Edge:** keep or remove.
   - **Windows Defender:** keep (with working signature updates &amp; scans) or remove.
-  - **Dynamic Pagefile (256 MB) + RamTrim:** keeps idle Windows 11 RAM around ~175 MB.
+  - **Dynamic Pagefile (256 MB)** and optional **Include RamTrim.exe** (`src/bin/ramtrim.rs`, `--ramtrim=false` to omit): keeps idle Windows 11 RAM around ~154–175 MB or relies solely on PicoShell's built-in `SetProcessWorkingSetSize`.
+  - **Built from Source:** `Pico11-Builder.exe`, `RamTrim.exe` (`src/bin/ramtrim.rs`), and `NoOp.exe` (`src/bin/noop.rs`) are all compiled directly from Rust source in CI/Releases.
   - **Drivers:** generic essentials only (~620 non-generic packages removed, ~520 MB saved) or full DriverStore.
   - **Bypass TPM 2.0, Secure Boot &amp; RAM** + automated local account `Pico11` (`autounattend.xml`).
 - **Auto-download latest `PicoShell.exe`** from GitHub Releases via `pico11.config.json`.
@@ -64,9 +65,9 @@
 npm install
 npm run build:css
 
-# 2. Build native Win32 GDI executable via Ract v0.1.0
+# 2. Build native Win32 GDI executable + RamTrim & NoOp via Ract v0.1.0
 $env:RUSTFLAGS = "-C link-arg=/STACK:16777216"
-cargo build --release --no-default-features --features backend-win32-gdi
+cargo build --release --no-default-features --features backend-win32-gdi --bins
 ```
 
 ## License

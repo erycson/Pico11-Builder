@@ -39,10 +39,10 @@ jobs:
       - name: Rust Cache
         uses: Swatinem/rust-cache@v2
 
-      - name: Compile Pico11-Builder.exe (Ract Win32 GDI)
+      - name: Compile Pico11-Builder, RamTrim & NoOp from Rust source
         shell: pwsh
         env:
           RUSTFLAGS: "-C link-arg=/STACK:16777216"
         run: |
-          cargo build --release --no-default-features --features backend-win32-gdi
-          Get-Item target\release\pico11-builder.exe | Select-Object Name, Length
+          cargo build --release --no-default-features --features backend-win32-gdi --bins
+          Get-Item target\release\pico11-builder.exe, target\release\ramtrim.exe, target\release\noop.exe | Select-Object Name, Length
