@@ -217,7 +217,7 @@
                 <tr>
                   <th scope="row" class="px-4 py-3 font-medium text-white">Incluir Todos os Drivers</th>
                   <td class="px-4 py-3 font-mono text-xs text-slate-400">OFF</td>
-                  <td class="px-4 py-3" data-i18n="optDrv">When OFF, keeps only generic essential drivers (NVMe, SATA/AHCI, USB, HID, Display, Audio, Network, VirtIO) — removes ~620 non-generic packages (~520 MB saved).</td>
+                  <td class="px-4 py-3" data-i18n="optDrv">When OFF, keeps only generic essential drivers (NVMe, SATA/AHCI, USB, HID, Display, Audio, wired Network, Hyper-V guest). VirtIO is not included: it does not ship with Windows — removes ~620 non-generic packages (~520 MB saved).</td>
                 </tr>
                 <tr>
                   <th scope="row" class="px-4 py-3 font-medium text-white">Bypass TPM / Secure Boot / RAM</th>
@@ -336,7 +336,7 @@ cargo build --release --no-default-features --features backend-win32-gdi</code><
         optEdge: 'Keeps Microsoft Edge installed (~420 MB). Turn OFF for headless/offline minimal builds (~3.39 GB ISO).',
         optDef: 'When ON, preserves WinDefend service + MpCmdRun.exe (live signature updates & scans integrated into PicoShell).',
         optRam: 'Configures a 256 MB pagefile and injects RamTrim.exe to periodically trim working sets, dropping idle OS RAM to ~167 MB.',
-        optDrv: 'When OFF, keeps only generic essential drivers (NVMe, SATA/AHCI, USB, HID, Display, Audio, Network, VirtIO) — removes ~620 non-generic packages (~520 MB saved).',
+        optDrv: 'When OFF, keeps only generic essential drivers (NVMe, SATA/AHCI, USB, HID, Display, Audio, wired Network, Hyper-V guest). VirtIO is not included: it does not ship with Windows — removes ~620 non-generic packages (~520 MB saved).',
         optBypass: 'Injects autounattend.xml bypassing TPM 2.0, Secure Boot, RAM checks, and Microsoft Account OOBE (auto-creates local user Pico11).',
         pConfig: 'Configure automatic PicoShell binary downloads directly from GitHub Releases:',
         hCap: 'What Pico11 Builder Does & Does Not Do (v0.1.0)',
@@ -368,7 +368,7 @@ cargo build --release --no-default-features --features backend-win32-gdi</code><
         optEdge: 'Mantém o Microsoft Edge instalado (~420 MB). Desative para builds mínimos/offline (~3,39 GB na ISO).',
         optDef: 'Quando ativo, mantém o serviço WinDefend + MpCmdRun.exe (atualização de definições e varreduras integradas ao PicoShell).',
         optRam: 'Configura pagefile de 256 MB e injeta o RamTrim.exe para limpar working sets periodicamente, derrubando a RAM em idle para ~167 MB.',
-        optDrv: 'Quando desativado, mantém apenas drivers genéricos essenciais (NVMe, SATA/AHCI, USB, HID, Vídeo, Áudio, Rede, VirtIO) — remove ~620 pacotes (~520 MB economizados).',
+        optDrv: 'Quando desativado, mantém apenas drivers genéricos essenciais (NVMe, SATA/AHCI, USB, HID, Vídeo, Áudio, Rede cabeada, convidado Hyper-V). VirtIO não está incluso: ele não vem no Windows — remove ~620 pacotes (~520 MB economizados).',
         optBypass: 'Injeta autounattend.xml removendo exigência de TPM 2.0, Secure Boot, RAM e conta Microsoft no OOBE (cria usuário local Pico11 automaticamente).',
         pConfig: 'Configure o download automático do binário do PicoShell direto do GitHub Releases:',
         hCap: 'O que o Pico11 Builder Faz e o que NÃO Faz (v0.1.0)',
