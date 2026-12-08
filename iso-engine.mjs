@@ -446,6 +446,13 @@ export const GENERIC_DRIVER_PREFIXES = [
   // Rede generica (Ethernet Intel/Realtek/loopback)
   "kdnic", "ndis", "net1ic64", "net2ic68", "nete1e3e", "nete1g3e",
   "netip6", "netloop", "rt640x64", "rtux64w10",
+  // Mais Ethernet que ja vem no Windows, ~6 MB no total: Realtek PCIe
+  // NetAdapterCx, USB ate 5G e 10/100 antigo; adaptadores USB ASIX;
+  // Killer; Intel 82567; Broadcom NetXtreme; Marvell Yukon; JMicron; e
+  // RNDIS (celular roteando por USB, a saida quando nenhuma placa sobe)
+  "rtcx21x64", "rtucx21x64", "netrtl64", "netax88179_178a", "netax88772",
+  "e2xw10x64", "net1yx64", "b57nd60a", "netk57a", "netmyk64", "netjme",
+  "netrndis",
   // Convidado Hyper-V: o VMBus e os drivers que dependem dele (rede, disco
   // SCSI, teclado/mouse, video, memoria dinamica, servicos de integracao)
   "wvmbus", "whyperkbd", "wnetvsc", "wstorvsc", "wstorflt", "wdmvsc",
