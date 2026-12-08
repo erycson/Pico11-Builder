@@ -427,25 +427,28 @@ async function detectProIndex(wimPath, onLog) {
   return chosen;
 }
 
-const GENERIC_DRIVER_PREFIXES = [
+// Prefixos de nomes de .inf. As pastas do DriverStore\FileRepository se chamam
+// "<nome>.inf_amd64_<hash>", entao um nome de .sys (ex.: e1i68x64.sys) nunca
+// corresponde: o driver do Intel 82574L fica em net1ic64.inf.
+export const GENERIC_DRIVER_PREFIXES = [
   // Boot, chipset, CPU, bus, energia
-  "acpi", "battc", "cmbatt", "compositebus", "cpu", "errdev", "hal",
-  "machine", "msisadrv", "pci", "swenum", "umbus", "vdrvroot", "wmiacpi",
+  "acpi", "battery", "cmbatt", "compositebus", "cpu", "errdev", "hal",
+  "machine", "pci", "swenum", "umbus", "vdrvroot", "wmiacpi",
   // Armazenamento (SATA AHCI, NVMe, USB, discos, volumes, CD/DVD)
-  "cdrom", "disk", "ehstortcgdrv", "fvevol", "partmgr", "sdbus", "sdstor",
-  "storahci", "stornvme", "storufs", "vhdmp", "volmgr", "volsnap", "volume",
+  "cdrom", "disk", "ehstortcgdrv", "mshdc", "sdbus", "sdstor",
+  "stornvme", "storufs", "vhdmp", "volmgr", "volsnap", "volume",
   // Video generico (sempre da imagem em qualquer GPU)
   "basicdisplay", "basicrender", "display", "monitor",
   // USB, HID, teclado, mouse
   "hid", "input", "keyboard", "msmouse", "usb", "winusb",
   // Audio generico
   "hdaudbus", "hdaudio", "ks", "wdmaudio",
-  // Rede generica (Ethernet Intel/Realtek/VM/loopback)
-  "e1d", "e1e", "e1i", "e1r", "e2f", "kdnic", "ndis", "netavnda",
-  "nete1g", "netip6", "netloop", "netvsc", "rt640", "rtux64",
+  // Rede generica (Ethernet Intel/Realtek/Hyper-V/loopback)
+  "kdnic", "ndis", "net1ic64", "net2ic68", "nete1e3e", "nete1g3e",
+  "netip6", "netloop", "rt640x64", "rtux64w10", "wnetvsc",
 ];
 
-function isGenericDriverFolder(folderName) {
+export function isGenericDriverFolder(folderName) {
   const low = folderName.toLowerCase();
   return GENERIC_DRIVER_PREFIXES.some((p) => low.startsWith(p));
 }

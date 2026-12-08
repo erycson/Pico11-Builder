@@ -31,6 +31,9 @@ jobs:
           node --check iso-engine.mjs
           node --check server.mjs
 
+      - name: Test ISO Engine
+        run: npm test
+
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:

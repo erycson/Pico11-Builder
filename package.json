@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node server.mjs",
     "build-iso": "node iso-engine.mjs",
-    "build:css": "tailwindcss -c tailwind.config.cjs -i ui/input.css -o ui/bundle.css"
+    "build:css": "tailwindcss -c tailwind.config.cjs -i ui/input.css -o ui/bundle.css",
+    "test": "node --test"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.19"
