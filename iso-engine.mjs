@@ -443,9 +443,13 @@ export const GENERIC_DRIVER_PREFIXES = [
   "hid", "input", "keyboard", "msmouse", "usb", "winusb",
   // Audio generico
   "hdaudbus", "hdaudio", "ks", "wdmaudio",
-  // Rede generica (Ethernet Intel/Realtek/Hyper-V/loopback)
+  // Rede generica (Ethernet Intel/Realtek/loopback)
   "kdnic", "ndis", "net1ic64", "net2ic68", "nete1e3e", "nete1g3e",
-  "netip6", "netloop", "rt640x64", "rtux64w10", "wnetvsc",
+  "netip6", "netloop", "rt640x64", "rtux64w10",
+  // Convidado Hyper-V: o VMBus e os drivers que dependem dele (rede, disco
+  // SCSI, teclado/mouse, video, memoria dinamica, servicos de integracao)
+  "wvmbus", "whyperkbd", "wnetvsc", "wstorvsc", "wstorflt", "wdmvsc",
+  "wvmic", "wvpci", "wgencounter",
 ];
 
 export function isGenericDriverFolder(folderName) {
