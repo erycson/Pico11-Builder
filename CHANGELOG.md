@@ -2,6 +2,14 @@
 
 All notable changes to **Pico11 ISO Builder** are documented in this file.
 
+## [v0.1.3] - 2026-12-16
+
+### Changed
+- **Generic mode keeps 12 more inbox wired Ethernet drivers** (Realtek, ASIX USB, Killer, Intel 82567, Broadcom, Marvell Yukon, JMicron and RNDIS), about 6 MB.
+
+### Fixed
+- Docs no longer say VirtIO is included: it does not ship with Windows.
+
 ## [v0.1.2] - 2026-12-15
 
 ### Fixed
