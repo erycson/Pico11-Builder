@@ -2,6 +2,15 @@
 
 All notable changes to **Pico11 ISO Builder** are documented in this file.
 
+## [v0.1.2] - 2026-12-15
+
+### Fixed
+- **Setup failed with "Windows could not complete the installation":** the build deleted `\Windows\UUS`, which `wuapi.dll` needs; `msoobe.exe` crashed with `0xc0000409` during first-run setup.
+- **`RamTrim.exe` error on the Explorer desktop (`VCRUNTIME140.dll` not found):** `RamTrim.exe` and `NoOp.exe` are now linked with a static CRT.
+
+### Added
+- **Protected base:** `PROTECTED_PATHS` in `iso-engine.mjs` lists what no cut may delete; the build stops if one tries. `PROTECTED_SERVICES` lists services `SetupComplete.cmd` must never disable.
+
 ## [v0.1.1] - 2026-12-07
 
 ### Added & Changed

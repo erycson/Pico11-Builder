@@ -230,11 +230,21 @@ async function ensureNativeTool(exeName, rsName, onLog) {
   }
   fs.mkdirSync(ASSETS, { recursive: true });
   if (onLog) onLog(`Compilando ${exeName} a partir de src/bin/${rsName}...`);
-  await runTool("rustc", ["--edition", "2021", "-C", "opt-level=s", "-C", "strip=symbols", "-o", outExe, srcRs], onLog);
+  await runTool("rustc", ["--edition", "2021", "-C", "opt-level=s", "-C", "strip=symbols", "-C", "target-feature=+crt-static", "-o", outExe, srcRs], onLog);
   return outExe;
 }
 
-function buildSetupCompleteCmd({ shell, withBrowser, withDefender, pagefile, withRamTrim }) {
+// Servicos que o SetupComplete nunca pode desativar. E o nucleo de boot, logon,
+// hardware e rede do Windows; nao e um minimo provado por eliminacao.
+export const PROTECTED_SERVICES = [
+  "RpcSs", "RpcEptMapper", "DcomLaunch", "LSM", "SamSs", "ProfSvc", "UserManager",
+  "PlugPlay", "Power", "BrokerInfrastructure", "SystemEventsBroker", "CoreMessagingRegistrar",
+  "Schedule", "gpsvc", "nsi", "Dhcp",
+];
+// O Explorer do Windows ainda precisa destes (o PicoShell os dispensa).
+export const PROTECTED_SERVICES_EXPLORER = ["StateRepository", "AppXSvc"];
+
+export function buildSetupCompleteCmd({ shell, withBrowser, withDefender, pagefile, withRamTrim }) {
   const disableSvcs = [
     "DiagTrack", "dmwappushservice", "SysMain", "WSearch", "MapsBroker",
     "RetailDemo", "WerSvc", "EventLog", "SENS", "FontCache",
@@ -476,6 +486,27 @@ async function listNonGenericDrivers(wimPath) {
   return Array.from(toDelete);
 }
 
+// Base minima: nenhum corte pode apagar estes caminhos (nem uma pasta acima deles).
+// Entra aqui o que ja se provou necessario numa instalacao real.
+export const PROTECTED_PATHS = [
+  // Windows Update "undocked": a wuapi.dll carrega daqui. Sem ela o msoobe.exe
+  // quebra (0xc0000409) e a instalacao para em "nao pode concluir a instalacao".
+  "\\Windows\\UUS",
+  // O proprio OOBE e os registros do sistema.
+  "\\Windows\\System32\\oobe",
+  "\\Windows\\System32\\config",
+];
+
+export function findProtectedDeletes(cmds) {
+  const within = (a, b) => a === b || a.startsWith(b + "\\");
+  return cmds.filter((cmd) => {
+    const m = cmd.match(/^delete .*"([^"]+)"$/);
+    if (!m) return false;
+    const target = m[1].toLowerCase();
+    return PROTECTED_PATHS.some((p) => within(target, p.toLowerCase()) || within(p.toLowerCase(), target));
+  });
+}
+
 async function listRemovableWinSxS(wimPath, { withDefender, allDrivers }) {
   const { stdout } = await runTool(WIMLIB, [
     "dir", wimPath, "1", "--path=\\Windows\\WinSxS",
@@ -592,7 +623,6 @@ export async function buildPico11Iso(opts, onProgress) {
       'delete --recursive --force "\\Windows\\Help"',
       'delete --recursive --force "\\Windows\\Migration"',
       'delete --recursive --force "\\Windows\\DiagTrack"',
-      'delete --recursive --force "\\Windows\\UUS"',
       'delete --recursive --force "\\Windows\\servicing\\LCU"',
       'delete --recursive --force "\\Windows\\Web\\Screen"',
       'delete --recursive --force "\\Windows\\Web\\Wallpaper\\Theme1"',
@@ -665,6 +695,11 @@ export async function buildPico11Iso(opts, onProgress) {
     log("3/5 Limpando WinSxS redundante...", 55, `Removendo ${dropSxs.length} pastas redundantes em WinSxS.`);
     for (const sxs of dropSxs) {
       cmds.push(`delete --recursive --force "\\Windows\\WinSxS\\${sxs}"`);
+    }
+
+    const forbidden = findProtectedDeletes(cmds);
+    if (forbidden.length) {
+      throw new Error(`Corte atinge a base protegida:\n${forbidden.join("\n")}`);
     }
 
     await runTool(WIMLIB, ["update", workWim, "1"], (ln) => {
