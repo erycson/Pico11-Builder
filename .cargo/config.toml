@@ -1,0 +1,4 @@
+# Sem isto ramtrim.exe e noop.exe dependem da VCRUNTIME140.dll, que a imagem
+# instalada com Explorer nao tem.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
