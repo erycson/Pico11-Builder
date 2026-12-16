@@ -23,6 +23,18 @@ test("generic mode keeps the inbox wired Ethernet drivers", () => {
     "net2ic68", // Intel 2.5G
     "rt640x64", // Realtek PCIe GbE
     "rtux64w10", // Realtek USB Ethernet
+    "rtcx21x64", // Realtek PCIe GbE (NetAdapterCx)
+    "rtucx21x64", // Realtek USB FE/1G/2.5G/5G
+    "netrtl64", // Realtek 10/100
+    "netax88179_178a", // ASIX USB 3.0 GbE
+    "netax88772", // ASIX USB 2.0
+    "e2xw10x64", // Killer E2xxx
+    "net1yx64", // Intel 82567
+    "b57nd60a", // Broadcom NetXtreme
+    "netk57a", // Broadcom NetLink
+    "netmyk64", // Marvell Yukon
+    "netjme", // JMicron
+    "netrndis", // USB RNDIS (phone tethering)
   ];
   for (const nic of nics) {
     const folder = folders.find((f) => f.toLowerCase().startsWith(`${nic}.inf_`));

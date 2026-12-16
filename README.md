@@ -13,8 +13,8 @@
   <a href="https://github.com/erycson/pico11-builder/actions/workflows/release.yml">
     <img src="https://github.com/erycson/pico11-builder/actions/workflows/release.yml/badge.svg" alt="Build Status" />
   </a>
-  <a href="https://github.com/erycson/pico11-builder/releases/tag/v0.1.2">
-    <img src="https://img.shields.io/badge/release-v0.1.2-22d3ee" alt="Release v0.1.2" />
+  <a href="https://github.com/erycson/pico11-builder/releases/tag/v0.1.3">
+    <img src="https://img.shields.io/badge/release-v0.1.3-22d3ee" alt="Release v0.1.3" />
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" />
